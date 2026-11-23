@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="habitflow-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7CFF" />
+      <stop offset="1" stop-color="#36D6A5" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#habitflow-g)" />
+  <path d="M22 44l10-14 8 10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 34L54 44" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+</svg>

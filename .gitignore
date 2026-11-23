@@ -1,0 +1,35 @@
+# Dependencies and environment
+node_modules/
+dist/
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+*.sln
+*.suo
+Thumbs.db
+desktop.ini
+
+# Secrets (fill .env with real values and never commit them)
+.env
+*.env
+!*.env.example
+*.pem
+*.key
+
+# Logs and local uploads
+*.log
+uploads/
+
+# Local tooling artifacts
+opencode-pair.png
+
+# Backend
+.mvn/
+target/
+*.jar
+!target/.gitignore
+
+# Frontend build artifacts
+frontend/dist/

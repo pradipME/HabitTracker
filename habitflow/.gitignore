@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+frontend/dist/
+backend/target/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Misc
+*.log
+Thumbs.db

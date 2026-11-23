@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0D12" />
+    <meta
+      name="description"
+      content="HabitFlow — a premium habit tracking platform: build better habits, one day at a time."
+    />
+    <title>HabitFlow — Build better habits. One day at a time.</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Paint the cached theme before React mounts; the server theme wins after sign-in.
+      try {
+        var theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        // Storage may be unavailable; the default dark theme remains.
+      }
+    </script>
+  </head>
+  <body class="bg-bg antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

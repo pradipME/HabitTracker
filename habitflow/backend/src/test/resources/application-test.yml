@@ -1,0 +1,37 @@
+# Isolated test configuration — no MySQL required.
+spring:
+  datasource:
+    url: jdbc:h2:mem:habitflow_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+jwt:
+  # Test-only signing key; production reads JWT_SECRET from the environment.
+  secret: test-only-secret-key-with-more-than-thirty-two-bytes
+  expiration-ms: 900000
+
+app:
+  avatar:
+    storage-dir: target/test-avatars
+    max-size-bytes: 2097152
+  security:
+    # Rate-limit unit tests exercise the limiter directly; integration tests stay fast.
+    rate-limiting:
+      enabled: false
+  notifications:
+    # Tests invoke the delivery service directly with a pinned clock.
+    scheduler-enabled: false
+    initial-delay-ms: 3600000
+    delivery-retention-days: 90

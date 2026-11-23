@@ -1,0 +1,43 @@
+# Production profile: no development defaults and no implicit schema mutation.
+# Activate with SPRING_PROFILES_ACTIVE=prod and supply every required environment variable.
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: ${DB_MIN_IDLE:2}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Use a reviewed migration baseline; never rely on implicit production DDL changes.
+      ddl-auto: ${DB_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+app:
+  cors:
+    # Required: comma-separated HTTPS origins for the deployed frontend.
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS}
+  avatar:
+    # Required: persistent writable path outside the application jar.
+    storage-dir: ${AVATAR_STORAGE_DIR}
+  security:
+    rate-limiting:
+      enabled: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+logging:
+  level:
+    root: INFO
+    com.habitflow: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
