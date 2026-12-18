@@ -1,6 +1,6 @@
-import { AlarmClock, Award, Bell, CalendarDays, Flame, LayoutGrid, ListChecks, Settings, Target, TrendingUp } from 'lucide-react';
+import { AlarmClock, ArrowLeft, Award, Bell, CalendarDays, Flame, LayoutGrid, ListChecks, Settings, Target, TrendingUp } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { useAuth } from '@/context/AuthContext';
 import { formatToday } from '@/utils/date';
@@ -21,7 +21,19 @@ const NAV = [
 export default function Header() {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const navRef = useRef<HTMLElement>(null);
+
+  // React Router stores the entry index in history state; without prior entries
+  // (e.g. after a full reload) fall back to the overview page.
+  const handleBack = () => {
+    const index = typeof window !== 'undefined' ? (window.history.state?.idx ?? 0) : 0;
+    if (index > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate('/dashboard');
+  };
 
   useEffect(() => {
     const nav = navRef.current;
@@ -37,6 +49,19 @@ export default function Header() {
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Go back"
+              title="Go back"
+              className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2 text-text-secondary shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-card-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
+            >
+              <ArrowLeft
+                size={17}
+                className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
+              />
+              <span className="hidden text-xs font-semibold sm:inline">Back</span>
+            </button>
             <Link
               to="/dashboard"
               className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-card-hover"

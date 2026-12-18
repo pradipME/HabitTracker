@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
-import { type RouteObject, Outlet, createBrowserRouter } from 'react-router-dom';
+import { type RouteObject, Outlet, ScrollRestoration, createBrowserRouter } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import { AuthProvider } from '@/context/AuthContext';
@@ -39,6 +39,9 @@ function AppProviders() {
     <AuthProvider>
       <SettingsProvider>
         <ToastProvider>
+          {/* New pages open at the top; browser back/forward restores the exact
+              scroll position of the page being returned to. */}
+          <ScrollRestoration />
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>

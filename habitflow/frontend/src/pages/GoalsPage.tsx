@@ -9,7 +9,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -94,12 +95,25 @@ export default function GoalsPage() {
   const { user } = useAuth();
   const timezone = user?.timezone ?? 'UTC';
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<GoalStatusFilter>('ALL');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<GoalFormState>(() => emptyForm(timezone));
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<GoalResponse | null>(null);
+
+  // Dashboard "Set a goal" links here with ?create=1 so the action opens the form directly.
+  useEffect(() => {
+    if (searchParams.get('create') !== '1') return;
+    setEditingId(null);
+    setForm(emptyForm(timezone));
+    setFormError(null);
+    setModalOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('create');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, timezone]);
 
   const goalsQuery = useQuery({
     queryKey: ['goals', filter],

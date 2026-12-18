@@ -81,12 +81,12 @@ export default function LandingPage() {
               >
                 <Zap size={16} /> Get Started
               </Link>
-              <Link
-                to="#features"
+              <a
+                href="#features"
                 className="inline-flex items-center gap-2 rounded-xl border border-[rgba(255,255,255,0.25)] px-5 py-3.5 text-base font-semibold text-white transition-colors hover:border-[rgba(255,255,255,0.45)] hover:bg-[rgba(255,255,255,0.1)]"
               >
                 View Features <ChevronRight size={16} />
-              </Link>
+              </a>
               <Link
                 to="/login"
                 className="inline-flex items-center gap-2 rounded-xl px-5 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[rgba(255,255,255,0.1)]"

@@ -322,7 +322,7 @@ export default function DashboardPage() {
                     icon={Target}
                     title="No active goals"
                     description="Link a habit to a target and progress will appear here automatically."
-                    action={{ label: 'Set a goal', onClick: () => navigate('/goals') }}
+                    action={{ label: 'Set a goal', onClick: () => navigate('/goals?create=1') }}
                   />
                 ) : (
                   <ul className="space-y-3">
@@ -540,7 +540,7 @@ export default function DashboardPage() {
               description="Create your first habit to see it here."
               action={{
                 label: 'Create a habit',
-                onClick: () => navigate('/habits'),
+                onClick: () => navigate('/habits?create=1'),
               }}
             />
           ) : (
@@ -606,7 +606,7 @@ export default function DashboardPage() {
           <Button href="/analytics" icon={BarChart2} variant="secondary">
             View Analytics
           </Button>
-          <Button href="/goals" icon={Target} variant="secondary">
+          <Button href="/goals?create=1" icon={Target} variant="secondary">
             Set Goals
           </Button>
           <Button href="/achievements" icon={Trophy} variant="secondary">

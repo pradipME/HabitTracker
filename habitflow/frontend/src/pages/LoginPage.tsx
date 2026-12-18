@@ -1,4 +1,4 @@
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -10,6 +10,15 @@ import { useToast } from '@/context/ToastContext';
 import type { LoginRequest } from '@/types';
 import { describeApiError } from '@/utils/errors';
 
+/**
+ * Sample account that ships with the local demo data. The demo button signs in
+ * with it so reviewers can explore HabitFlow without registering first.
+ */
+const DEMO_ACCOUNT: LoginRequest = {
+  email: 'demo.1796458799@habitflow.local',
+  password: 'DemoPass!23',
+};
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,7 +26,7 @@ export default function LoginPage() {
   const { showToast } = useToast();
   const [form, setForm] = useState<LoginRequest>({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<'form' | 'demo' | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -42,24 +51,50 @@ export default function LoginPage() {
     return Object.keys(next).length === 0;
   };
 
+  const reportLoginError = (error: unknown) => {
+    const described = describeApiError(error, 'Unable to sign in. Please try again.');
+    setErrors((previous) => ({ ...previous, ...described.fieldErrors }));
+    setFormError(Object.keys(described.fieldErrors).length > 0 ? null : described.message);
+    showToast(described.message, 'error');
+  };
+
+  const completeLogin = async (credentials: LoginRequest) => {
+    const profile = await login(credentials);
+    const firstName = profile.fullName.split(' ')[0] || profile.fullName;
+    showToast(`Welcome back, ${firstName}!`, 'success');
+    const requestedPath = (location.state as { from?: string } | null)?.from;
+    navigate(requestedPath ?? '/dashboard', { replace: true });
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validate()) return;
+    if (submitting) return;
 
-    setSubmitting(true);
+    setSubmitting('form');
     try {
-      const profile = await login({ email: form.email.trim(), password: form.password });
-      const firstName = profile.fullName.split(' ')[0] || profile.fullName;
-      showToast(`Welcome back, ${firstName}!`, 'success');
-      const requestedPath = (location.state as { from?: string } | null)?.from;
-      navigate(requestedPath ?? '/dashboard', { replace: true });
+      await completeLogin({ email: form.email.trim(), password: form.password });
     } catch (error) {
-      const described = describeApiError(error, 'Unable to sign in. Please try again.');
-      setErrors((previous) => ({ ...previous, ...described.fieldErrors }));
-      setFormError(Object.keys(described.fieldErrors).length > 0 ? null : described.message);
-      showToast(described.message, 'error');
+      reportLoginError(error);
     } finally {
-      setSubmitting(false);
+      setSubmitting(null);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    if (submitting) return;
+
+    // Surface the credentials in the form while the request is in flight.
+    setForm({ email: DEMO_ACCOUNT.email, password: DEMO_ACCOUNT.password });
+    setErrors({});
+    setFormError(null);
+    setSubmitting('demo');
+    try {
+      await completeLogin(DEMO_ACCOUNT);
+    } catch (error) {
+      reportLoginError(error);
+    } finally {
+      setSubmitting(null);
     }
   };
 
@@ -114,9 +149,38 @@ export default function LoginPage() {
           </p>
         )}
 
-        <Button type="submit" size="lg" className="w-full" loading={submitting} icon={LogIn}>
-          {submitting ? 'Signing in…' : 'Sign in'}
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={submitting === 'form'}
+          disabled={submitting !== null}
+          icon={LogIn}
+        >
+          {submitting === 'form' ? 'Signing in…' : 'Sign in'}
         </Button>
+
+        <div className="flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs font-medium uppercase tracking-wide text-muted">or</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="w-full"
+          loading={submitting === 'demo'}
+          disabled={submitting !== null}
+          icon={Sparkles}
+          onClick={handleDemoLogin}
+        >
+          {submitting === 'demo' ? 'Signing in…' : 'Try the demo account'}
+        </Button>
+        <p className="-mt-2 text-center text-xs text-muted">
+          Signs in with the sample data account — no registration needed.
+        </p>
       </form>
     </AuthShell>
   );
